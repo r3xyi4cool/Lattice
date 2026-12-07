@@ -1,0 +1,20 @@
+/* Import the Inter font from Google Fonts.
+   We will use this font throughout the LATTICE application. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+/* Import Tailwind CSS.
+   This makes Tailwind utility classes available in our React components. */
+@import "tailwindcss";
+
+/* Apply box-sizing to every HTML element.
+   This makes width and height calculations easier and more predictable. */
+* {
+  box-sizing: border-box;
+}
+/* Global styling for the entire webpage. */
+body {
+  margin: 0;// Remove default margin around the body
+  padding: 0;// Remove default padding around the body
+  font-family: 'Space Grotesk', sans-serif;// font type for the entire application
+  background: #051923ff;;// ink black background color for the entire application
+  color: #FFFFFF;// white for text color for the entire application
+}
