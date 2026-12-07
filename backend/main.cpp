@@ -1,17 +1,81 @@
+#include "auth.hpp"
+#include "database.hpp"
 #include <iostream>
-#include "core/auth.hpp"
-#include <sodium.h>
+#include <string>
 
-int main(){
-    if(sodium_init() < 0 ){
-        return 1;
-    }
-    std::string password = "rexyiscool256#456";
-    std::string hash = passwrd_encryption(password);
-    std::cout << "Hash = " << hash << '\n';
-    std::string result1 = verify_password(hash,"rexyiscool256#456");
-    std::cout << "Password 1 : " << result1 << '\n';
-    std::string result2 = verify_password(hash,"rexyisc256#456");
-    std::cout << "Password 2 :" << result2 << '\n';
+// prints a prompt and reads one full line
+static std::string ask(const std::string& label) {
+    std::cout << label;
+    std::string s;
+    std::getline(std::cin, s);
+    return s;
 }
 
+// prints the stored row for a user
+static void showRow(const std::string& username) {
+    int id = 0;
+    std::string hash;
+    if (!dbGetUserRow(username, id, hash)) {
+        std::cout << "No row found for \"" << username << "\"\n";
+        return;
+    }
+    std::cout << "\n--- Row in database ---\n"
+              << "id            : " << id << "\n"
+              << "username      : " << username << "\n"
+              << "password_hash : " << hash << "\n";
+}
+
+static void doRegister() {
+    std::string user = ask("Username: ");
+    std::string pass = ask("Password: ");
+
+    switch (registerUser(user, pass)) {
+        case RegisterResult::Success:
+            std::cout << "\nRegistered!\n"
+                      << "Password typed : " << pass << "\n"
+                      << "Hashed password: " << hashPassword(pass) << "\n"
+                      << "(a new hash each time, because the salt is random)\n";
+            showRow(user);
+            break;
+        case RegisterResult::UsernameTaken: std::cout << "Username alrdy there try a new one \n"; break;
+        case RegisterResult::InvalidInput:  std::cout << "Username and password cannot be empty\n"; break;
+        case RegisterResult::Error:         std::cout << "you messed up somewhere\n"; break;
+    }
+}
+
+static void doLogin() {
+    std::string user = ask("Username: ");
+    std::string pass = ask("Password: ");
+
+    if (loginUser(user, pass) == LoginResult::Success)
+        std::cout << "Login successful !!!!!!!!!\n";
+    else
+        std::cout << "Invalid username or password\n";
+}
+
+static void doView() {
+    showRow(ask("Username: "));
+}
+
+int main() {
+    if (!initAuth()) { std::cerr << "libsodium init failed\n"; return 1; }
+    if (!connectDB()) return 1;
+
+    while (true) {
+        std::cout << "\n===== MENU =====\n"
+                  << "1. Register\n"
+                  << "2. Login\n"
+                  << "3. View user row\n"
+                  << "0. Exit\n";
+        std::string choice = ask("Choose: ");
+
+        if      (choice == "1") doRegister();
+        else if (choice == "2") doLogin();
+        else if (choice == "3") doView();
+        else if (choice == "0") break;
+        else std::cout << "Invalid choice\n";
+    }
+
+    closeDB();
+    std::cout << "Adios AMigossss!\n";
+}
