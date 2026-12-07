@@ -1,13 +1,20 @@
+#include "auth.hpp"
+#include "database.hpp"
 #include <sodium.h>
-#include <iostream>
+#include <stdexcept>
+#include <string>
 
-std::string passwrd_encryption(std::string password) {
+bool initAuth() {
+    return sodium_init() >= 0;
+}
+
+std::string hashPassword(const std::string& password) {
     char hashed_password[crypto_pwhash_STRBYTES];
-    if (crypto_pwhash_str(  // will generate salt automatically 
+    if (crypto_pwhash_str(  // will generate salt automatically
         hashed_password,
         password.c_str(),
         password.size(),
-        crypto_pwhash_OPSLIMIT_INTERACTIVE, // controls how much processing wrk is needed
+        crypto_pwhash_OPSLIMIT_INTERACTIVE, // controls how much processing work is needed
         crypto_pwhash_MEMLIMIT_INTERACTIVE  // controls how much RAM is needed
     ) != 0) {
         throw std::runtime_error("Hashing failed");
@@ -15,32 +22,39 @@ std::string passwrd_encryption(std::string password) {
     return std::string(hashed_password);
 }
 
-std::string verify_password(  // for checking if the hashed password is eqaul to the entred password
-    std::string hashed_password,
-    std::string password
-) {
-    if (crypto_pwhash_str_verify( // fucntion to check if the new hash is = to old one
+// checks if the entered password matches the stored hash
+bool verifyPassword(const std::string& hashed_password, const std::string& password) {
+    return crypto_pwhash_str_verify(
         hashed_password.c_str(),
         password.c_str(),
         password.size()
-    ) == 0) {
-        return "Login successful";
-    }
-    return "Invalid password";
+    ) == 0;
 }
 
-std::string getPasswordHash(std::string usr){ // to get the hashed password from the database
-    return "test";
+LoginResult loginUser(const std::string& username, const std::string& password) {
+    // Dummy hash so an unknown user takes the same time as a real one.
+    // Created on the first call of loginUser.
+    static const std::string dummyHash = hashPassword("dummy-password");
+
+    std::string stored = dbGetPasswordHash(username); // fetch hash from the database
+    bool userExists = !stored.empty();
+    bool ok = verifyPassword(userExists ? stored : dummyHash, password);
+
+    return (userExists && ok) ? LoginResult::Success : LoginResult::InvalidCredentials;
 }
 
-std::sting loginUser(std::string usr,std::string password){
-    std::string hash = getPasswordHash(usr);
-    if (stored_hash.empty()) {
-        return "User not found";
+RegisterResult registerUser(const std::string& username, const std::string& password) {
+    if (username.empty() || password.empty()) {
+        return RegisterResult::InvalidInput;
     }
-    return verify_password(hash,password); // returns string 
-}
 
-std::string registerUser(std::string usr,std::string password){
-    std::string hash = passwrd_encryption(password);
+    try {
+        std::string hash = hashPassword(password);
+        if (!dbAddUser(username, hash)) {
+            return RegisterResult::UsernameTaken; // only unique usernames
+        }
+        return RegisterResult::Success;
+    } catch (const std::exception&) {
+        return RegisterResult::Error; // hashing failed
     }
+}
