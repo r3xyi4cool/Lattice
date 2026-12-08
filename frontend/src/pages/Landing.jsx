@@ -24,7 +24,7 @@ function Landing() {
     [13, 14], [8, 15], [9, 16], [10, 17],
     [11, 17], [11, 18], [12, 19], [13, 19],
     [13, 20], [15, 16], [16, 17], [17, 18],
-    [18, 19], [19, 20]
+    [18, 19], [19, 20],
   ];
 
   // Track mouse position
@@ -267,14 +267,20 @@ function Landing() {
 
         {/* HEADER */}
         <nav className="flex items-center justify-between px-8 py-7 md:px-16">
-
-         <h1
-             className="text-3xl font-bold tracking-[0.2em] text-cyan-400"
-        style={{ fontFamily: "'Orbitron', sans-serif" }}
-        >
-        LATTICE
-        </h1>
-
+    <link
+    href="https://fonts.googleapis.com/css2?family=Bitcount+Grid+Double:wght@100..900&display=swap"
+     rel="stylesheet"
+    />
+    <h1
+  className="text-2xl text-cyan-400 tracking-widest"
+  style={{
+    fontFamily: "'Bitcount Grid Double', monospace",
+    fontWeight: 200,
+    textShadow: "0 0 12px rgba(34,211,238,0.6)"
+  }}
+>
+  LATTICE
+</h1>
           <button className="rounded-lg border border-cyan-400/60 px-7 py-2.5 text-sm font-semibold transition hover:bg-cyan-500 hover:text-black">
             Login
           </button>
@@ -290,22 +296,22 @@ function Landing() {
             <span className="h-2 w-2 animate-pulse rounded-full bg-green-400" />
 
             <span className="text-xs font-medium tracking-[0.2em] text-cyan-300">
-              SECURE NETWORK // ONLINE
+              SECURE NETWORK 
             </span>
 
           </div>
 
           <p className="mb-6 text-xs font-semibold uppercase tracking-[0.35em] text-blue-400 md:text-sm">
-            Next Generation Secure Communication
+            Post-Quantum Cryptography
           </p>
 
           {/* MAIN HEADING */}
           <h2 className="max-w-5xl text-5xl font-bold leading-tight md:text-7xl">
 
-            Communication Beyond
+           Security Beyond the
 
             <span className="mt-2 block bg-gradient-to-r from-blue-400 via-cyan-300 to-blue-500 bg-clip-text text-transparent">
-              Quantum Boundaries.
+           Limits of Tomorrow
             </span>
 
           </h2>
