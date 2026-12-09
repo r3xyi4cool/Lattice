@@ -3,7 +3,7 @@
 #include <string>
 
 enum class LoginResult { Success, InvalidCredentials };
-enum class RegisterResult { Success, UsernameTaken, InvalidInput, Error };
+enum class RegisterResult { Success, UsernameTaken, InvalidInput, InvalidUsername, WeakPassword, Error };
 
 bool initAuth();
 std::string hashPassword(const std::string& password);

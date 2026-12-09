@@ -1,6 +1,8 @@
 #include "auth.hpp"
 #include "database.hpp"
 #include <sodium.h>
+#include <cctype>
+#include <cstddef>
 #include <stdexcept>
 #include <string>
 
@@ -43,9 +45,29 @@ LoginResult loginUser(const std::string& username, const std::string& password) 
     return (userExists && ok) ? LoginResult::Success : LoginResult::InvalidCredentials;
 }
 
+static constexpr std::size_t MIN_USERNAME_LEN = 3;
+static constexpr std::size_t MAX_USERNAME_LEN = 32;
+static constexpr std::size_t MIN_PASSWORD_LEN = 8;
+
+// letters, digits, '_', '.', '-' only
+static bool isValidUsername(const std::string& username) {
+    if (username.size() < MIN_USERNAME_LEN || username.size() > MAX_USERNAME_LEN) {
+        return false;
+    }
+    for (unsigned char c : username) {
+        if (!(std::isalnum(c) || c == '_' || c == '.' || c == '-')) {
+            return false;
+        }
+    }
+    return true;
+}
+
 RegisterResult registerUser(const std::string& username, const std::string& password) {
-    if (username.empty() || password.empty()) {
-        return RegisterResult::InvalidInput;
+    if (!isValidUsername(username)) {
+        return RegisterResult::InvalidUsername;
+    }
+    if (password.size() < MIN_PASSWORD_LEN) {
+        return RegisterResult::WeakPassword;
     }
 
     try {

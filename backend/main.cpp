@@ -31,14 +31,17 @@ static void doRegister() {
 
     switch (registerUser(user, pass)) {
         case RegisterResult::Success:
-            std::cout << "\nRegistered!\n"
-                      << "Password typed : " << pass << "\n"
-                      << "Hashed password: " << hashPassword(pass) << "\n"
-                      << "(a new hash each time, because the salt is random)\n";
+            std::cout << "\nRegistered!\n";
             showRow(user);
             break;
         case RegisterResult::UsernameTaken: std::cout << "Username alrdy there try a new one \n"; break;
-        case RegisterResult::InvalidInput:  std::cout << "Username and password cannot be empty\n"; break;
+        case RegisterResult::InvalidUsername:
+            std::cout << "Username must be 3-32 characters: letters, digits, '_', '.' or '-'\n";
+            break;
+        case RegisterResult::WeakPassword:
+            std::cout << "Password must be at least 8 characters\n";
+            break;
+        case RegisterResult::InvalidInput:  std::cout << "Invalid input\n"; break;
         case RegisterResult::Error:         std::cout << "you messed up somewhere\n"; break;
     }
 }
