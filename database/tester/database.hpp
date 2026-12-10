@@ -13,7 +13,7 @@ struct Message {
     std::string sent_at;   // filled in by the database
 };
 
-bool connectDB();
+bool connectDB(const std::string& path);
 void closeDB();
 
 // ---- users ----

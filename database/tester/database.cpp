@@ -23,8 +23,8 @@ static Message readMessage(sqlite3_stmt* stmt) {
     return m;
 }
 
-bool connectDB() {
-    if (sqlite3_open("database/tester/enigma_test.db", &db) != SQLITE_OK) {
+bool connectDB(const std::string& path) {
+    if (sqlite3_open(path.c_str(), &db) != SQLITE_OK) {
         // sqlite3_errmsg: gives the last error as readable text
         std::cerr << "Database connection failed: " << sqlite3_errmsg(db) << "\n";
         sqlite3_close(db);

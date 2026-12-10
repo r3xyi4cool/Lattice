@@ -2,6 +2,7 @@
 #include "database.hpp"
 #include "crypto.hpp"
 #include "logger.hpp"
+#include "database.hpp"
 #include <cctype>
 #include <cstddef>
 #include <stdexcept>

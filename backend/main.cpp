@@ -3,6 +3,7 @@
 #include <iostream>
 #include <string>
 #include "crypto.hpp"
+#include <cstdlib>
 
 // prints a prompt and reads one full line
 static std::string ask(const std::string& label) {
@@ -63,7 +64,9 @@ static void doView() {
 
 int main() {
     if (!initCrypto()) { std::cerr << "libsodium init failed\n"; return 1; }
-    if (!connectDB()) return 1;
+    const char* env = std::getenv("LATTICE_DB_PATH");
+    std::string dbPath = env ? env : "database/tester/enigma_test.db";
+    if (!connectDB(dbPath)) return 1;
 
     while (true) {
         std::cout << "\n===== MENU =====\n"
