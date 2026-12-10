@@ -15,7 +15,12 @@ LoginResult loginUser(const std::string& username, const std::string& password) 
     bool userExists = !stored.empty();
     bool ok = verifyPassword(userExists ? stored : dummyHash, password);
 
-    return (userExists && ok) ? LoginResult::Success : LoginResult::InvalidCredentials;
+    if (userExists && ok) {
+        logInfo("login succeeded");
+        return LoginResult::Success;
+    }
+    logInfo("login failed");
+    return LoginResult::InvalidCredentials;
 }
 
 static constexpr std::size_t MIN_USERNAME_LEN = 3;
@@ -46,10 +51,13 @@ RegisterResult registerUser(const std::string& username, const std::string& pass
     try {
         std::string hash = hashPassword(password);
         if (!dbAddUser(username, hash)) {
+            logInfo("registration rejected by database");
             return RegisterResult::UsernameTaken; // only unique usernames
         }
+        logInfo("user registered");
         return RegisterResult::Success;
-    } catch (const std::exception&) {
-        return RegisterResult::Error; // hashing failed
+    } catch (const std::exception& e) {
+        logError(std::string("registration error: ") + e.what());
+        return RegisterResult::Error;
     }
 }
