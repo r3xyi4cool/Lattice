@@ -2,6 +2,7 @@
 #include "database.hpp"
 #include <iostream>
 #include <string>
+#include "crypto.hpp"
 
 // prints a prompt and reads one full line
 static std::string ask(const std::string& label) {
@@ -61,7 +62,7 @@ static void doView() {
 }
 
 int main() {
-    if (!initAuth()) { std::cerr << "libsodium init failed\n"; return 1; }
+    if (!initCrypto()) { std::cerr << "libsodium init failed\n"; return 1; }
     if (!connectDB()) return 1;
 
     while (true) {

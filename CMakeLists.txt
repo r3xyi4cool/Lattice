@@ -7,7 +7,7 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(SODIUM REQUIRED IMPORTED_TARGET libsodium)
 find_package(SQLite3 REQUIRED)
 
-add_library(core backend/core/auth.cpp database/tester/database.cpp)
+add_library(core backend/core/auth.cpp backend/core/crypto.cpp database/tester/database.cpp)
 target_include_directories(core PUBLIC backend/core database/tester)
 target_link_libraries(core PUBLIC PkgConfig::SODIUM SQLite::SQLite3)
 
