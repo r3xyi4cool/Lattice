@@ -1,6 +1,7 @@
 #include "auth.hpp"
 #include "database.hpp"
 #include "crypto.hpp"
+#include "logger.hpp"
 #include <cctype>
 #include <cstddef>
 #include <stdexcept>
