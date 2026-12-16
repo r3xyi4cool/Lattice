@@ -4,8 +4,10 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(PkgConfig REQUIRED)
+find_package(liboqs REQUIRED)
 pkg_check_modules(SODIUM REQUIRED IMPORTED_TARGET libsodium>=1.0.22)
 find_package(SQLite3 REQUIRED)
+find_package(liboqs 0.16.0 REQUIRED)
 
 if(TARGET SQLite3::SQLite3)
     set(SQLITE_TARGET SQLite3::SQLite3)
@@ -20,8 +22,11 @@ add_library(core
     backend/core/messaging.cpp
     database/tester/database.cpp)
 target_include_directories(core PUBLIC backend/core database/tester)
-target_link_libraries(core PUBLIC PkgConfig::SODIUM ${SQLITE_TARGET})
+target_link_libraries(core PUBLIC PkgConfig::SODIUM ${SQLITE_TARGET} OQS::oqs)
 
+add_executable(kem_demo tools/kem_demo.cpp)
+target_link_libraries(kem_demo PRIVATE core)
+target_link_libraries(kem_demo PRIVATE OQS::oqs PkgConfig::SODIUM)
 add_executable(lattice backend/main.cpp)
 target_link_libraries(lattice PRIVATE core)
 
@@ -33,6 +38,8 @@ FetchContent_MakeAvailable(Catch2)
 
 add_executable(lattice_tests
     tests/test_auth.cpp
+    tests/test_crypto.cpp
+    tests/test_kat.cpp
     tests/test_database.cpp
     tests/test_messaging.cpp)
 target_link_libraries(lattice_tests PRIVATE core Catch2::Catch2WithMain)
