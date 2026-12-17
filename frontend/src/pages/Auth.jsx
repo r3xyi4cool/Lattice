@@ -10,6 +10,7 @@ import {
   EyeOff,
   ArrowLeft
 } from 'lucide-react'
+import ThemeSwitcher from '../components/ThemeSwitcher'
 
 function Auth() {
   const [activeTab, setActiveTab] = useState('signin')
@@ -28,14 +29,17 @@ function Auth() {
   }
 
   return (
-    <div className="min-h-screen bg-[#090D18] text-white flex items-center justify-center px-5 py-10">
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)] flex items-center justify-center px-5 py-10 transition-colors duration-300">
+      <div className="fixed top-5 right-5 z-20">
+        <ThemeSwitcher />
+      </div>
 
       <div className="w-full max-w-md">
 
         {/* Back to Home */}
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-slate-400 hover:text-white mb-8"
+          className="inline-flex items-center gap-2 text-[var(--text-muted)] hover:text-[var(--text)] mb-8"
         >
           <ArrowLeft size={18} />
           Back to Home
@@ -43,21 +47,21 @@ function Auth() {
 
         {/* Logo */}
         <div className="flex justify-center items-center gap-3 mb-8">
-          <ShieldCheck size={38} className="text-blue-500" />
+          <ShieldCheck size={38} className="text-[var(--accent)]" />
           <h1 className="text-3xl font-bold tracking-widest">
             LATTICE
           </h1>
         </div>
 
         {/* Main Card */}
-        <div className="bg-[#121A2B] border border-slate-700 rounded-2xl p-8 shadow-2xl">
+        <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-8 shadow-2xl">
 
           <div className="text-center mb-7">
             <h2 className="text-2xl font-bold">
               {isSignIn ? 'Welcome Back!' : 'Create Your Account'}
             </h2>
 
-            <p className="text-slate-400 mt-2 text-sm">
+            <p className="text-[var(--text-muted)] mt-2 text-sm">
               {isSignIn
                 ? 'Sign in to access your secure conversations.'
                 : 'Create an account to join the LATTICE network.'}
@@ -65,7 +69,7 @@ function Auth() {
           </div>
 
           {/* Sign In / Sign Up Tabs */}
-          <div className="grid grid-cols-2 bg-[#090D18] rounded-xl p-1 mb-7">
+          <div className="grid grid-cols-2 bg-[var(--bg)] rounded-xl p-1 mb-7">
 
             <button
               type="button"
@@ -75,8 +79,8 @@ function Auth() {
               }}
               className={`py-3 rounded-lg font-semibold transition ${
                 isSignIn
-                  ? 'bg-blue-600 text-white'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-[var(--accent)] text-[var(--accent-contrast)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text)]'
               }`}
             >
               Sign In
@@ -90,8 +94,8 @@ function Auth() {
               }}
               className={`py-3 rounded-lg font-semibold transition ${
                 !isSignIn
-                  ? 'bg-blue-600 text-white'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-[var(--accent)] text-[var(--accent-contrast)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text)]'
               }`}
             >
               Sign Up
@@ -105,21 +109,21 @@ function Auth() {
             {/* Full Name - Sign Up Only */}
             {!isSignIn && (
               <div>
-                <label className="block text-sm mb-2 text-slate-300">
+                <label className="block text-sm mb-2 text-[var(--text-muted)]">
                   Full Name
                 </label>
 
                 <div className="relative">
                   <User
                     size={19}
-                    className="absolute left-3 top-3.5 text-slate-500"
+                    className="absolute left-3 top-3.5 text-[var(--text-subtle)]"
                   />
 
                   <input
                     type="text"
                     placeholder="Enter your full name"
                     required
-                    className="w-full bg-[#090D18] border border-slate-700 rounded-lg py-3 pl-11 pr-4 outline-none focus:border-blue-500"
+                    className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-lg py-3 pl-11 pr-4 outline-none focus:border-[var(--accent)]"
                   />
                 </div>
               </div>
@@ -127,35 +131,35 @@ function Auth() {
 
             {/* Email */}
             <div>
-              <label className="block text-sm mb-2 text-slate-300">
+              <label className="block text-sm mb-2 text-[var(--text-muted)]">
                 Email Address
               </label>
 
               <div className="relative">
                 <Mail
                   size={19}
-                  className="absolute left-3 top-3.5 text-slate-500"
+                  className="absolute left-3 top-3.5 text-[var(--text-subtle)]"
                 />
 
                 <input
                   type="email"
                   placeholder="you@example.com"
                   required
-                  className="w-full bg-[#090D18] border border-slate-700 rounded-lg py-3 pl-11 pr-4 outline-none focus:border-blue-500"
+                  className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-lg py-3 pl-11 pr-4 outline-none focus:border-[var(--accent)]"
                 />
               </div>
             </div>
 
             {/* Password */}
             <div>
-              <label className="block text-sm mb-2 text-slate-300">
+              <label className="block text-sm mb-2 text-[var(--text-muted)]">
                 Password
               </label>
 
               <div className="relative">
                 <Lock
                   size={19}
-                  className="absolute left-3 top-3.5 text-slate-500"
+                  className="absolute left-3 top-3.5 text-[var(--text-subtle)]"
                 />
 
                 <input
@@ -163,13 +167,13 @@ function Auth() {
                   placeholder="Enter your password"
                   required
                   minLength={8}
-                  className="w-full bg-[#090D18] border border-slate-700 rounded-lg py-3 pl-11 pr-12 outline-none focus:border-blue-500"
+                  className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-lg py-3 pl-11 pr-12 outline-none focus:border-[var(--accent)]"
                 />
 
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-3.5 text-slate-400 hover:text-white"
+                  className="absolute right-3 top-3.5 text-[var(--text-muted)] hover:text-[var(--text)]"
                 >
                   {showPassword
                     ? <EyeOff size={19} />
@@ -181,7 +185,7 @@ function Auth() {
             {/* Confirm Password - Sign Up Only */}
             {!isSignIn && (
               <div>
-                <label className="block text-sm mb-2 text-slate-300">
+                <label className="block text-sm mb-2 text-[var(--text-muted)]">
                   Confirm Password
                 </label>
 
@@ -190,7 +194,7 @@ function Auth() {
                   placeholder="Re-enter your password"
                   required
                   minLength={8}
-                  className="w-full bg-[#090D18] border border-slate-700 rounded-lg py-3 px-4 outline-none focus:border-blue-500"
+                  className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-lg py-3 px-4 outline-none focus:border-[var(--accent)]"
                 />
               </div>
             )}
@@ -200,7 +204,7 @@ function Auth() {
               <div className="text-right">
                 <Link
                   to="/forgot-password"
-                  className="text-sm text-blue-400 hover:text-blue-300"
+                  className="text-sm text-[var(--accent)] hover:text-[var(--accent-hover)]"
                 >
                   Forgot Password?
                 </Link>
@@ -210,7 +214,7 @@ function Auth() {
             {/* Submit */}
             <button
               type="submit"
-              className="w-full bg-blue-600 hover:bg-blue-500 py-3 rounded-lg font-semibold transition shadow-lg shadow-blue-600/20"
+              className="w-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-contrast)] py-3 rounded-lg font-semibold transition shadow-lg shadow-[var(--accent-glow)]"
             >
               {isSignIn ? 'Sign In to LATTICE' : 'Create Account'}
             </button>
@@ -218,7 +222,7 @@ function Auth() {
           </form>
 
           {/* Switch Account Option */}
-          <div className="text-center mt-7 text-sm text-slate-400">
+          <div className="text-center mt-7 text-sm text-[var(--text-muted)]">
             {isSignIn
               ? "Don't have an account?"
               : 'Already have an account?'}
@@ -229,7 +233,7 @@ function Auth() {
                 setActiveTab(isSignIn ? 'signup' : 'signin')
                 setShowPassword(false)
               }}
-              className="text-blue-400 font-semibold ml-2 hover:text-blue-300"
+              className="text-[var(--accent)] font-semibold ml-2 hover:text-[var(--accent-hover)]"
             >
               {isSignIn ? 'Sign Up' : 'Sign In'}
             </button>
@@ -237,7 +241,7 @@ function Auth() {
 
         </div>
 
-        <p className="text-center text-xs text-slate-500 mt-6">
+        <p className="text-center text-xs text-[var(--text-subtle)] mt-6">
           Secure Communication • Privacy • Post-Quantum Cryptography
         </p>
 

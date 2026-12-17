@@ -8,6 +8,7 @@ import {
   EyeOff,
   CheckCircle
 } from 'lucide-react'
+import ThemeSwitcher from '../components/ThemeSwitcher'
 
 function ResetPassword() {
   const [password, setPassword] = useState('')
@@ -35,26 +36,29 @@ function ResetPassword() {
   }
 
   return (
-    <div className="min-h-screen bg-[#090D18] text-white flex items-center justify-center px-5 py-10">
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)] flex items-center justify-center px-5 py-10 transition-colors duration-300">
+      <div className="fixed top-5 right-5 z-20">
+        <ThemeSwitcher />
+      </div>
       <div className="w-full max-w-md">
 
         <div className="flex justify-center items-center gap-3 mb-8">
-          <ShieldCheck size={38} className="text-blue-500" />
+          <ShieldCheck size={38} className="text-[var(--accent)]" />
           <h1 className="text-3xl font-bold tracking-widest">
             LATTICE
           </h1>
         </div>
 
-        <div className="bg-[#121A2B] border border-slate-700 rounded-2xl p-8 shadow-2xl">
+        <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-8 shadow-2xl">
 
           {!updated ? (
             <>
               <div className="text-center mb-7">
-                <Lock size={38} className="text-blue-400 mx-auto mb-4" />
+                <Lock size={38} className="text-[var(--accent)] mx-auto mb-4" />
                 <h2 className="text-2xl font-bold">
                   Reset Your Password
                 </h2>
-                <p className="text-slate-400 text-sm mt-3">
+                <p className="text-[var(--text-muted)] text-sm mt-3">
                   Create a new password for your LATTICE account.
                 </p>
               </div>
@@ -62,7 +66,7 @@ function ResetPassword() {
               <form onSubmit={handleSubmit} className="space-y-5">
 
                 <div>
-                  <label className="block text-sm mb-2 text-slate-300">
+                  <label className="block text-sm mb-2 text-[var(--text-muted)]">
                     New Password
                   </label>
                   <div className="relative">
@@ -73,12 +77,12 @@ function ResetPassword() {
                       placeholder="Enter new password"
                       minLength={8}
                       required
-                      className="w-full bg-[#090D18] border border-slate-700 rounded-lg py-3 px-4 pr-12 outline-none focus:border-blue-500"
+                      className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-lg py-3 px-4 pr-12 outline-none focus:border-[var(--accent)]"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-3.5 text-slate-400"
+                      className="absolute right-3 top-3.5 text-[var(--text-muted)] hover:text-[var(--text)]"
                     >
                       {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
                     </button>
@@ -86,7 +90,7 @@ function ResetPassword() {
                 </div>
 
                 <div>
-                  <label className="block text-sm mb-2 text-slate-300">
+                  <label className="block text-sm mb-2 text-[var(--text-muted)]">
                     Confirm New Password
                   </label>
                   <div className="relative">
@@ -96,19 +100,19 @@ function ResetPassword() {
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="Confirm new password"
                       required
-                      className="w-full bg-[#090D18] border border-slate-700 rounded-lg py-3 px-4 pr-12 outline-none focus:border-blue-500"
+                      className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-lg py-3 px-4 pr-12 outline-none focus:border-[var(--accent)]"
                     />
                     <button
                       type="button"
                       onClick={() => setShowConfirm(!showConfirm)}
-                      className="absolute right-3 top-3.5 text-slate-400"
+                      className="absolute right-3 top-3.5 text-[var(--text-muted)] hover:text-[var(--text)]"
                     >
                       {showConfirm ? <EyeOff size={19} /> : <Eye size={19} />}
                     </button>
                   </div>
                 </div>
 
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-[var(--text-muted)]">
                   Use at least 8 characters.
                 </p>
 
@@ -118,7 +122,7 @@ function ResetPassword() {
 
                 <button
                   type="submit"
-                  className="w-full bg-blue-600 hover:bg-blue-500 py-3 rounded-lg font-semibold transition"
+                  className="w-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-contrast)] py-3 rounded-lg font-semibold transition"
                 >
                   Update Password
                 </button>
@@ -126,19 +130,19 @@ function ResetPassword() {
             </>
           ) : (
             <div className="text-center py-6">
-              <CheckCircle size={55} className="text-green-400 mx-auto mb-5" />
+              <CheckCircle size={55} className="text-[var(--accent)] mx-auto mb-5" />
               <h2 className="text-2xl font-bold">
                 Password Updated!
               </h2>
-              <p className="text-slate-400 text-sm mt-3">
+              <p className="text-[var(--text-muted)] text-sm mt-3">
                 Your password has been updated in this demo.
               </p>
-              <p className="text-slate-500 text-xs mt-3">
+              <p className="text-[var(--text-subtle)] text-xs mt-3">
                 Actual password changes require backend verification.
               </p>
               <Link
                 to="/login"
-                className="block mt-7 bg-blue-600 hover:bg-blue-500 py-3 rounded-lg font-semibold"
+                className="block mt-7 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-contrast)] py-3 rounded-lg font-semibold"
               >
                 Return to Sign In
               </Link>

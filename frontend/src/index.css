@@ -10,6 +10,43 @@
   box-sizing: border-box;
 }
 
+/* Theme CSS variables */
+:root {
+  --bg: #0b0b0c;
+  --surface: #131416;
+  --surface-glass: rgba(20, 21, 23, 0.8);
+  --text: #FFFFFF;
+  --text-muted: #a3a3a3;
+  --text-subtle: #737373;
+  --accent: #C6F432;
+  --accent-hover: #d5f762;
+  --accent-light: #e2fb8a;
+  --accent-contrast: #0b0b0c;
+  --accent-soft: rgba(198, 244, 50, 0.14);
+  --accent-glow: rgba(198, 244, 50, 0.35);
+  --accent-glow-strong: rgba(198, 244, 50, 0.55);
+  --accent-border: rgba(198, 244, 50, 0.3);
+  --border: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme="coral"] {
+  --bg: #14213D;
+  --surface: #1B2C4F;
+  --surface-glass: rgba(27, 44, 79, 0.8);
+  --text: #F4EDE0;
+  --text-muted: rgba(244, 237, 224, 0.72);
+  --text-subtle: rgba(244, 237, 224, 0.52);
+  --accent: #FF6B5B;
+  --accent-hover: #ff8577;
+  --accent-light: #ffa89e;
+  --accent-contrast: #14213D;
+  --accent-soft: rgba(255, 107, 91, 0.15);
+  --accent-glow: rgba(255, 107, 91, 0.35);
+  --accent-glow-strong: rgba(255, 107, 91, 0.55);
+  --accent-border: rgba(255, 107, 91, 0.35);
+  --border: rgba(244, 237, 224, 0.15);
+}
+
 /* Global webpage styling */
 body {
   /* Remove default browser spacing */
@@ -18,9 +55,11 @@ body {
   /* Set the main font */
   font-family: 'Inter', sans-serif;
 
-  /* Set the dark navy background */
-  background: #0B1020;
+  /* Set the theme background */
+  background: var(--bg);
 
-  /* Set white as the default text colour */
-  color: #FFFFFF;
+  /* Set theme primary text colour */
+  color: var(--text);
+
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
