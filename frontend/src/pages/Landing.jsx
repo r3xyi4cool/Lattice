@@ -1,4 +1,4 @@
-
+import { Link } from 'react-router-dom'
 import React, { useState } from 'react';
 
 function Landing() {
@@ -281,9 +281,14 @@ function Landing() {
 >
   LATTICE
 </h1>
-          <button className="rounded-lg border border-cyan-400/60 px-7 py-2.5 text-sm font-semibold transition hover:bg-cyan-500 hover:text-black">
-            Login
-          </button>
+          
+<Link
+  to="/login"
+  className="px-6 py-2 rounded-lg border border-cyan-500 text-white hover:bg-blue-600 transition"
+>
+  Login
+</Link>
+
 
         </nav>
 
