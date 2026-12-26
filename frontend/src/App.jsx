@@ -6,7 +6,7 @@ import Auth from './pages/Auth'
 import ForgotPassword from './pages/ForgotPassword'
 import ResetPassword from './pages/ResetPassword'
 import Dashboard from './pages/Dashboard'
-import Chat from './pages/Chat'
+import Chat from './pages/chat'
 
 function App() {
   return (
