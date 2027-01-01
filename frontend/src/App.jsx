@@ -10,7 +10,7 @@ import Dashboard from './pages/Dashboard.jsx'
 import Chat from './pages/Chat.jsx'
 
 // Profile pages
-import MyProfile from './pages/profile/MyProfile.jsx'
+import MyProfile from './pages/profile/Myprofile.jsx'
 import Settings from './pages/profile/Settings.jsx'
 import Security from './pages/profile/Security.jsx'
 import Notifications from './pages/profile/Notifications.jsx'

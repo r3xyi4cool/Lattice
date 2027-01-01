@@ -1,4 +1,3 @@
-
 import { useNavigate } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
 import {
@@ -18,61 +17,59 @@ import {
   Palette,
   HelpCircle,
   LogOut,
-  Phone,
-  Video,
-  Check
+  CheckCheck,
+  Sun,
+  Moon,
+  Trash2,
+  X
 } from 'lucide-react'
+import { useTheme } from '../context/ThemeContext'
 
 const initialContacts = [
   {
     id: 1,
     name: 'Alex Morgan',
     initial: 'A',
-    color: '#3978db',
-    message: 'Hey! How are you?',
-    time: '10:42 AM',
+    color: '#3b82f6',
     online: true,
-    unread: 2
+    unread: 2,
+    role: 'Security Engineer'
   },
   {
     id: 2,
     name: 'Sophia Williams',
     initial: 'S',
-    color: '#9865d5',
-    message: 'See you tomorrow!',
-    time: '9:30 AM',
+    color: '#8b5cf6',
     online: true,
-    unread: 0
+    unread: 0,
+    role: 'Frontend Lead'
   },
   {
     id: 3,
     name: 'Daniel James',
     initial: 'D',
-    color: '#269e91',
-    message: 'That sounds great.',
-    time: 'Yesterday',
+    color: '#14b8a6',
     online: false,
-    unread: 0
+    unread: 0,
+    role: 'Backend Developer'
   },
   {
     id: 4,
     name: 'Emma Wilson',
     initial: 'E',
-    color: '#d4779d',
-    message: 'Thank you 😊',
-    time: 'Yesterday',
+    color: '#ec4899',
     online: false,
-    unread: 0
+    unread: 0,
+    role: 'Product Designer'
   },
   {
     id: 5,
     name: 'Ryan Thomas',
     initial: 'R',
-    color: '#c18a42',
-    message: 'Got it!',
-    time: 'Monday',
+    color: '#f59e0b',
     online: false,
-    unread: 0
+    unread: 0,
+    role: 'Researcher'
   }
 ]
 
@@ -97,126 +94,92 @@ const startingMessages = {
   ]
 }
 
-// Animated network background
-function NetworkBackground() {
-  const canvasRef = useRef(null)
+const quickEmojis = ['😊', '👍', '❤️', '🔥', '😂', '🎉', '🙌', '🚀', '✨', '👏', '🤝', '🔒']
 
-  useEffect(() => {
-    const canvas = canvasRef.current
-
-    if (!canvas) return
-
-    const ctx = canvas.getContext('2d')
-    let animation
-
-    const resize = () => {
-      canvas.width = window.innerWidth
-      canvas.height = window.innerHeight
-    }
-
-    resize()
-    window.addEventListener('resize', resize)
-
-    const dots = Array.from({ length: 65 }, () => ({
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
-      vx: (Math.random() - 0.5) * 0.35,
-      vy: (Math.random() - 0.5) * 0.35
-    }))
-
-    const draw = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height)
-
-      dots.forEach((dot, i) => {
-        dot.x += dot.vx
-        dot.y += dot.vy
-
-        if (dot.x < 0 || dot.x > canvas.width) dot.vx *= -1
-        if (dot.y < 0 || dot.y > canvas.height) dot.vy *= -1
-
-        dots.slice(i + 1).forEach(other => {
-          const dx = dot.x - other.x
-          const dy = dot.y - other.y
-          const distance = Math.sqrt(dx * dx + dy * dy)
-
-          if (distance < 135) {
-            ctx.beginPath()
-            ctx.moveTo(dot.x, dot.y)
-            ctx.lineTo(other.x, other.y)
-            ctx.strokeStyle = `rgba(40, 145, 255, ${0.13 * (1 - distance / 135)})`
-            ctx.stroke()
-          }
-        })
-
-        ctx.beginPath()
-        ctx.arc(dot.x, dot.y, 1.5, 0, Math.PI * 2)
-        ctx.fillStyle = 'rgba(80, 170, 255, 0.5)'
-        ctx.fill()
-      })
-
-      animation = requestAnimationFrame(draw)
-    }
-
-    draw()
-
-    return () => {
-      cancelAnimationFrame(animation)
-      window.removeEventListener('resize', resize)
-    }
-  }, [])
-
-  return <canvas ref={canvasRef} className="network-bg" />
-}
-
-// Reusable avatar
-function Avatar({ initial, color, size = 46 }) {
+function Avatar({ initial, color, size = 44 }) {
   return (
-    <div
-      className="avatar"
-      style={{
-        width: size,
-        height: size,
-        minWidth: size,
-        background: color,
-        fontSize: size * 0.42
-      }}
-    >
-      {initial}
+    <div className="avatar-wrap" style={{ width: size, height: size, minWidth: size }}>
+      <div
+        className="avatar"
+        style={{
+          width: size,
+          height: size,
+          minWidth: size,
+          background: `linear-gradient(135deg, ${color}, ${color}cc)`,
+          fontSize: size * 0.4
+        }}
+      >
+        {initial}
+      </div>
+
     </div>
   )
 }
 
 export default function Chat() {
   const navigate = useNavigate()
+  const { theme, toggleTheme } = useTheme()
 
-  const [contacts] = useState(initialContacts)
+  const [contacts, setContacts] = useState(initialContacts)
   const [activeTab, setActiveTab] = useState('chats')
   const [selected, setSelected] = useState(1)
   const [messages, setMessages] = useState(startingMessages)
   const [message, setMessage] = useState('')
   const [search, setSearch] = useState('')
+  const [chatSearchOpen, setChatSearchOpen] = useState(false)
+  const [chatSearch, setChatSearch] = useState('')
   const [profileOpen, setProfileOpen] = useState(false)
+  const [moreOpen, setMoreOpen] = useState(false)
+  const [emojiOpen, setEmojiOpen] = useState(false)
   const [showMobileChat, setShowMobileChat] = useState(false)
 
   const messageEndRef = useRef(null)
+  const profileRef = useRef(null)
+  const moreRef = useRef(null)
+  const emojiRef = useRef(null)
 
   const currentContact = contacts.find(c => c.id === selected)
+  const activeMessages = messages[selected] || []
+
+  const visibleMessages = chatSearch.trim()
+    ? activeMessages.filter(m =>
+      m.text.toLowerCase().includes(chatSearch.trim().toLowerCase())
+    )
+    : activeMessages
 
   useEffect(() => {
-    messageEndRef.current?.scrollIntoView({
-      behavior: 'smooth'
-    })
-  }, [messages, selected])
+    messageEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [activeMessages.length, selected])
 
-  // Send message
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (profileRef.current && !profileRef.current.contains(event.target)) {
+        setProfileOpen(false)
+      }
+      if (moreRef.current && !moreRef.current.contains(event.target)) {
+        setMoreOpen(false)
+      }
+      if (emojiRef.current && !emojiRef.current.contains(event.target)) {
+        setEmojiOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
+
+  const getLastMessage = (contactId) => {
+    const list = messages[contactId] || []
+    return list[list.length - 1] || null
+  }
+
   const sendMessage = (e) => {
     e.preventDefault()
-
-    if (!message.trim()) return
+    const trimmed = message.trim()
+    if (!trimmed || !selected) return
 
     const newMessage = {
       id: Date.now(),
-      text: message.trim(),
+      text: trimmed,
       sent: true,
       time: new Date().toLocaleTimeString([], {
         hour: '2-digit',
@@ -228,17 +191,31 @@ export default function Chat() {
       ...prev,
       [selected]: [...(prev[selected] || []), newMessage]
     }))
-
     setMessage('')
+    setEmojiOpen(false)
   }
 
-  // Open conversation
   const openContact = (id) => {
     setSelected(id)
     setShowMobileChat(true)
+    setChatSearchOpen(false)
+    setChatSearch('')
+    setMoreOpen(false)
+    setContacts(prev =>
+      prev.map(contact =>
+        contact.id === id ? { ...contact, unread: 0 } : contact
+      )
+    )
   }
 
-  // Navigate to separate profile pages
+  const clearConversation = () => {
+    setMoreOpen(false)
+    if (!selected) return
+    if (window.confirm('Clear all messages in this conversation?')) {
+      setMessages(prev => ({ ...prev, [selected]: [] }))
+    }
+  }
+
   const openSettings = (page = 'Settings') => {
     const routes = {
       'My Profile': '/profile',
@@ -254,271 +231,305 @@ export default function Chat() {
     navigate(routes[page] || '/profile/settings')
   }
 
-  // Logout
   const handleLogout = () => {
     setProfileOpen(false)
-
-    const confirmed = window.confirm(
-      'Are you sure you want to log out?'
-    )
-
-    if (confirmed) {
+    if (window.confirm('Are you sure you want to log out?')) {
       navigate('/login')
     }
   }
 
-  // Search contacts
   const filteredContacts = contacts.filter(contact =>
     contact.name.toLowerCase().includes(search.toLowerCase())
   )
 
+  const totalUnread = contacts.reduce((sum, c) => sum + c.unread, 0)
+
   return (
     <div className="lattice-app">
-
-      <NetworkBackground />
-
       <style>{`
-        * {
-          box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
-        body {
-          margin: 0;
-          background: #080d19;
-          font-family: Inter, Arial, sans-serif;
-          color: #eef4ff;
-        }
-
-        button, input {
-          font: inherit;
-        }
-
-        button {
-          cursor: pointer;
-        }
+        button, input { font: inherit; }
+        button { cursor: pointer; }
 
         .lattice-app {
-          position: relative;
-          z-index: 1;
           height: 100dvh;
-          min-height: 500px;
-          padding: 18px;
-          overflow: hidden;
-        }
-
-        .network-bg {
-          position: fixed;
-          inset: 0;
           width: 100%;
-          height: 100%;
-          pointer-events: none;
-          z-index: -1;
+          overflow: hidden;
+          background: var(--bg-page);
+          color: var(--text-primary);
         }
 
         .chat-shell {
-          max-width: 1450px;
           height: 100%;
-          margin: auto;
+          width: 100%;
           display: flex;
-          border: 1px solid #24334c;
-          border-radius: 18px;
-          overflow: hidden;
-          background: rgba(10,17,31,.94);
-          box-shadow: 0 20px 80px rgba(0,0,0,.35);
+          background: var(--bg-surface);
         }
 
+        /* Sidebar */
         .sidebar {
-          width: 355px;
-          min-width: 300px;
+          width: 340px;
+          min-width: 280px;
           display: flex;
           flex-direction: column;
-          border-right: 1px solid #25334a;
-          background: rgba(13,22,39,.96);
+          border-right: 1px solid var(--border-color);
+          background: var(--bg-sidebar);
+          flex-shrink: 0;
         }
 
         .side-header {
-          height: 76px;
+          height: 68px;
           display: flex;
           align-items: center;
           justify-content: space-between;
-          padding: 0 20px;
-          border-bottom: 1px solid #25334a;
+          padding: 0 18px;
+          border-bottom: 1px solid var(--border-subtle);
+          flex-shrink: 0;
         }
 
         .brand {
           display: flex;
           align-items: center;
           gap: 10px;
-          font-size: 20px;
+          font-size: 18px;
           font-weight: 800;
-          letter-spacing: 1px;
+          letter-spacing: 1.2px;
         }
 
         .brand-mark {
           width: 34px;
           height: 34px;
-          border-radius: 11px;
+          border-radius: 10px;
           display: grid;
           place-items: center;
-          background: linear-gradient(135deg,#087bd8,#654be8);
-          color: white;
+          background: linear-gradient(135deg, #2563eb, #6366f1);
+          color: #ffffff;
+          box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+        }
+
+        .header-actions {
+          display: flex;
+          align-items: center;
+          gap: 6px;
         }
 
         .icon-btn {
           border: 0;
-          color: #aabbd3;
+          color: var(--text-secondary);
           background: transparent;
-          padding: 9px;
-          border-radius: 9px;
+          width: 36px;
+          height: 36px;
+          border-radius: 10px;
           display: inline-flex;
           align-items: center;
           justify-content: center;
+          transition: background-color 0.15s ease, color 0.15s ease;
         }
 
-        .icon-btn:hover {
-          background: #1b2a42;
-          color: white;
+        .icon-btn:hover,
+        .icon-btn.active {
+          background: rgba(59, 130, 246, 0.14);
+          color: #3b82f6;
         }
 
-        .profile-wrap {
+        .avatar-wrap {
           position: relative;
-        }
-
-        .profile-button {
-          border: 2px solid #3887e9;
-          border-radius: 50%;
-          padding: 2px;
-          background: transparent;
-        }
-
-        .profile-button .avatar {
-          width: 36px !important;
-          height: 36px !important;
-          min-width: 36px !important;
+          display: inline-flex;
+          flex-shrink: 0;
         }
 
         .avatar {
           display: grid;
           place-items: center;
           border-radius: 50%;
-          color: white;
+          color: #ffffff;
           font-weight: 700;
           flex-shrink: 0;
+          user-select: none;
         }
 
-        .profile-menu {
+        .status-dot {
           position: absolute;
           right: 0;
-          top: 49px;
-          z-index: 20;
-          width: 235px;
-          padding: 9px;
-          border: 1px solid #30415d;
-          border-radius: 13px;
-          background: #111d31;
-          box-shadow: 0 15px 40px #0008;
+          bottom: 0;
+          width: 11px;
+          height: 11px;
+          border-radius: 50%;
+          background: #22c55e;
+          border: 2px solid var(--bg-sidebar);
+        }
+
+        .profile-wrap,
+        .menu-wrap,
+        .emoji-wrap {
+          position: relative;
+        }
+
+        .profile-button {
+          border: 2px solid #3b82f6;
+          border-radius: 50%;
+          padding: 2px;
+          background: transparent;
+          display: inline-flex;
+          transition: transform 0.15s ease;
+        }
+
+        .profile-button:hover {
+          transform: scale(1.04);
+        }
+
+        .profile-menu,
+        .more-menu {
+          position: absolute;
+          right: 0;
+          top: 46px;
+          z-index: 30;
+          width: 232px;
+          padding: 8px;
+          border: 1px solid var(--border-color);
+          border-radius: 12px;
+          background: var(--bg-surface);
+          box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+        }
+
+        .more-menu {
+          width: 200px;
+          top: 42px;
         }
 
         .profile-info {
           display: flex;
           align-items: center;
           gap: 10px;
-          padding: 10px 8px 14px;
-          border-bottom: 1px solid #2a3a52;
+          padding: 8px 8px 12px;
+          border-bottom: 1px solid var(--border-subtle);
           margin-bottom: 6px;
         }
 
         .profile-info strong {
           display: block;
           font-size: 13px;
+          color: var(--text-primary);
         }
 
         .profile-info small {
           display: block;
-          color: #8296b3;
-          margin-top: 4px;
+          color: var(--text-muted);
+          margin-top: 2px;
           font-size: 11px;
         }
 
         .menu-item {
           display: flex;
           align-items: center;
-          gap: 11px;
+          gap: 10px;
           width: 100%;
-          padding: 10px;
+          padding: 9px 10px;
           border: 0;
           border-radius: 8px;
           background: transparent;
-          color: #c4d1e5;
+          color: var(--text-secondary);
           text-align: left;
           font-size: 13px;
+          transition: background-color 0.15s ease, color 0.15s ease;
         }
 
         .menu-item:hover {
-          background: #20324e;
-          color: white;
+          background: rgba(59, 130, 246, 0.12);
+          color: var(--text-primary);
         }
 
         .menu-item.logout {
-          color: #ff8585;
+          color: #ef4444;
+        }
+
+        .menu-item.logout:hover {
+          background: rgba(239, 68, 68, 0.12);
+          color: #ef4444;
         }
 
         .search-wrap {
-          margin: 16px;
+          margin: 14px 14px 10px;
           padding: 0 12px;
           display: flex;
           align-items: center;
-          gap: 9px;
-          background: #18253a;
-          border: 1px solid #263954;
+          gap: 8px;
+          background: var(--bg-input);
+          border: 1px solid var(--border-color);
           border-radius: 10px;
+          transition: border-color 0.15s ease;
+        }
+
+        .search-wrap:focus-within {
+          border-color: #3b82f6;
         }
 
         .search-wrap input {
           width: 100%;
-          padding: 12px 0;
+          padding: 10px 0;
           border: 0;
           outline: 0;
           background: transparent;
-          color: white;
+          color: var(--text-primary);
           font-size: 13px;
         }
 
         .search-wrap input::placeholder {
-          color: #788ba7;
+          color: var(--text-muted);
         }
 
         .section-label {
-          padding: 2px 20px 10px;
-          color: #7187a6;
-          font-size: 10px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 6px 18px 8px;
+          color: var(--text-muted);
+          font-size: 11px;
           font-weight: 700;
-          letter-spacing: 1.5px;
+          letter-spacing: 0.9px;
           text-transform: uppercase;
         }
 
         .contact-list {
           flex: 1;
           overflow-y: auto;
-          padding-bottom: 8px;
+          padding: 0 8px 8px;
         }
 
         .contact-row {
+          position: relative;
           display: flex;
           align-items: center;
           gap: 12px;
-          padding: 13px 17px;
+          padding: 11px 12px;
+          margin-bottom: 3px;
           border: 0;
+          border-radius: 11px;
           width: 100%;
           text-align: left;
-          color: white;
+          color: var(--text-primary);
           background: transparent;
-          border-bottom: 1px solid rgba(46,63,88,.35);
+          transition: background-color 0.15s ease;
         }
 
-        .contact-row:hover,
+        .contact-row:hover {
+          background: rgba(59, 130, 246, 0.08);
+        }
+
         .contact-row.active {
-          background: #1b2c46;
+          background: rgba(59, 130, 246, 0.15);
+        }
+
+        .contact-row.active::before {
+          content: '';
+          position: absolute;
+          left: 0;
+          top: 10px;
+          bottom: 10px;
+          width: 3px;
+          border-radius: 999px;
+          background: #3b82f6;
         }
 
         .contact-details {
@@ -529,134 +540,203 @@ export default function Chat() {
         .contact-top {
           display: flex;
           justify-content: space-between;
-          gap: 6px;
           align-items: center;
+          gap: 8px;
         }
 
         .contact-name {
-          font-size: 13px;
-          font-weight: 650;
+          font-size: 13.5px;
+          font-weight: 600;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
         }
 
         .contact-time {
-          font-size: 10px;
-          color: #7186a2;
+          font-size: 11px;
+          color: var(--text-muted);
           white-space: nowrap;
         }
 
         .contact-message {
-          margin-top: 6px;
-          font-size: 11px;
-          color: #8da0bb;
+          margin-top: 3px;
+          font-size: 12px;
+          color: var(--text-secondary);
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
         }
 
         .unread {
-          background: #2785e7;
-          color: white;
-          border-radius: 20px;
-          padding: 3px 6px;
+          background: #2563eb;
+          color: #ffffff;
+          border-radius: 999px;
+          min-width: 19px;
+          height: 19px;
+          padding: 0 6px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
           font-size: 10px;
-        }
-
-        .online-dot {
-          width: 8px;
-          height: 8px;
-          border-radius: 50%;
-          background: #36ce91;
-          border: 1px solid #0e1b2d;
-          margin-left: -21px;
-          margin-top: 31px;
+          font-weight: 700;
+          flex-shrink: 0;
         }
 
         .bottom-nav {
-          height: 67px;
-          border-top: 1px solid #25334a;
+          height: 60px;
+          border-top: 1px solid var(--border-subtle);
           display: flex;
-          background: #101c30;
+          padding: 6px;
+          gap: 6px;
+          background: var(--bg-sidebar);
+          flex-shrink: 0;
         }
 
         .nav-item {
+          position: relative;
           flex: 1;
           border: 0;
+          border-radius: 9px;
           background: transparent;
-          color: #8296b3;
+          color: var(--text-muted);
           display: flex;
-          flex-direction: column;
           align-items: center;
           justify-content: center;
-          gap: 4px;
-          font-size: 10px;
+          gap: 7px;
+          font-size: 12px;
+          font-weight: 600;
+          transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .nav-item:hover {
+          background: rgba(59, 130, 246, 0.08);
+          color: var(--text-primary);
         }
 
         .nav-item.active {
-          color: #65aaff;
+          background: rgba(59, 130, 246, 0.15);
+          color: #3b82f6;
         }
 
-        .nav-item.active svg {
-          filter: drop-shadow(0 0 6px #2689ff);
-        }
-
+        /* Main Chat */
         .main-chat {
           flex: 1;
           min-width: 0;
           display: flex;
           flex-direction: column;
-          background: rgba(8,15,28,.72);
+          background: var(--bg-page);
         }
 
         .chat-header {
-          height: 76px;
+          height: 68px;
           padding: 0 22px;
           display: flex;
           align-items: center;
           justify-content: space-between;
-          border-bottom: 1px solid #25334a;
-          background: rgba(15,25,43,.85);
+          gap: 12px;
+          border-bottom: 1px solid var(--border-subtle);
+          background: var(--bg-surface);
+          flex-shrink: 0;
         }
 
         .chat-person {
           display: flex;
           align-items: center;
           gap: 12px;
+          min-width: 0;
         }
 
         .chat-person strong {
           display: block;
-          font-size: 14px;
+          font-size: 14.5px;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
         }
 
         .chat-person small {
           display: block;
-          color: #52c79a;
-          font-size: 11px;
-          margin-top: 4px;
+          font-size: 11.5px;
+          margin-top: 2px;
+          color: var(--text-muted);
+        }
+
+        .chat-person small.online {
+          color: #22c55e;
         }
 
         .chat-actions {
           display: flex;
-          gap: 8px;
+          align-items: center;
+          gap: 6px;
+        }
+
+        .secure-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 6px 11px;
+          border-radius: 999px;
+          font-size: 11px;
+          font-weight: 600;
+          background: rgba(34, 197, 94, 0.12);
+          color: #22c55e;
+          border: 1px solid rgba(34, 197, 94, 0.25);
+          white-space: nowrap;
+        }
+
+        .chat-search-bar {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 9px 22px;
+          border-bottom: 1px solid var(--border-subtle);
+          background: var(--bg-sidebar);
+        }
+
+        .chat-search-bar input {
+          flex: 1;
+          border: 0;
+          outline: 0;
+          background: transparent;
+          color: var(--text-primary);
+          font-size: 13px;
         }
 
         .messages {
           flex: 1;
           overflow-y: auto;
-          padding: 26px 5%;
+          padding: 24px clamp(16px, 5%, 64px);
           display: flex;
           flex-direction: column;
-          gap: 13px;
+          gap: 10px;
         }
 
         .date-chip {
           align-self: center;
-          color: #8498b4;
-          background: #18253a;
-          padding: 6px 13px;
-          border-radius: 20px;
-          font-size: 10px;
-          margin-bottom: 10px;
+          color: var(--text-muted);
+          background: var(--bg-surface);
+          border: 1px solid var(--border-subtle);
+          padding: 5px 14px;
+          border-radius: 999px;
+          font-size: 11px;
+          font-weight: 600;
+        }
+
+        .encryption-banner {
+          align-self: center;
+          display: inline-flex;
+          align-items: center;
+          gap: 7px;
+          max-width: 440px;
+          text-align: center;
+          padding: 8px 14px;
+          margin: 4px 0 12px;
+          border-radius: 10px;
+          background: rgba(59, 130, 246, 0.08);
+          border: 1px solid rgba(59, 130, 246, 0.18);
+          color: var(--text-secondary);
+          font-size: 11.5px;
         }
 
         .message-row {
@@ -668,20 +748,22 @@ export default function Chat() {
         }
 
         .bubble {
-          max-width: min(68%, 470px);
-          padding: 11px 14px 8px;
-          border-radius: 13px;
-          background: #192942;
-          border: 1px solid #2a3c58;
-          font-size: 13px;
-          line-height: 1.55;
-          color: #e8f0fc;
+          max-width: min(72%, 520px);
+          padding: 10px 14px 7px;
+          border-radius: 16px;
+          background: var(--bg-surface);
+          border: 1px solid var(--border-subtle);
+          font-size: 13.5px;
+          line-height: 1.5;
+          color: var(--text-primary);
           overflow-wrap: anywhere;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
         }
 
         .sent .bubble {
-          background: linear-gradient(135deg,#155fae,#3155a5);
-          border-color: #3678c5;
+          background: linear-gradient(135deg, #2563eb, #4f46e5);
+          border-color: transparent;
+          color: #ffffff;
           border-bottom-right-radius: 4px;
         }
 
@@ -691,55 +773,107 @@ export default function Chat() {
 
         .message-time {
           display: flex;
+          align-items: center;
           justify-content: flex-end;
           gap: 4px;
-          color: #a9bdd7;
-          font-size: 9px;
-          margin-top: 5px;
+          font-size: 10px;
+          margin-top: 4px;
+          color: var(--text-muted);
         }
 
-        .message-time svg {
-          color: #7fc4ff;
+        .sent .message-time {
+          color: rgba(255, 255, 255, 0.78);
+        }
+
+        .composer-wrap {
+          padding: 14px 22px 18px;
+          border-top: 1px solid var(--border-subtle);
+          background: var(--bg-surface);
+          flex-shrink: 0;
         }
 
         .composer {
           display: flex;
           align-items: center;
-          gap: 10px;
-          padding: 15px 22px;
-          border-top: 1px solid #25334a;
-          background: rgba(15,25,43,.9);
+          gap: 8px;
+          padding: 6px 6px 6px 10px;
+          border-radius: 14px;
+          border: 1px solid var(--border-color);
+          background: var(--bg-input);
+          transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .composer:focus-within {
+          border-color: #3b82f6;
+          box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14);
         }
 
         .composer input {
           flex: 1;
           min-width: 0;
-          padding: 13px 15px;
-          border: 1px solid #2a3d59;
+          padding: 9px 6px;
+          border: 0;
           outline: none;
-          border-radius: 11px;
-          color: white;
-          background: #17253b;
-          font-size: 13px;
+          background: transparent;
+          color: var(--text-primary);
+          font-size: 13.5px;
         }
 
-        .composer input:focus {
-          border-color: #398ce9;
+        .composer input::placeholder {
+          color: var(--text-muted);
         }
 
         .send-btn {
-          width: 43px;
-          height: 43px;
+          width: 40px;
+          height: 40px;
           border: 0;
           border-radius: 11px;
           display: grid;
           place-items: center;
-          color: white;
-          background: linear-gradient(135deg,#1679d8,#6254df);
+          color: #ffffff;
+          background: linear-gradient(135deg, #2563eb, #4f46e5);
+          transition: transform 0.15s ease, opacity 0.15s ease;
+          flex-shrink: 0;
         }
 
-        .send-btn:hover {
-          filter: brightness(1.15);
+        .send-btn:hover:not(:disabled) {
+          transform: translateY(-1px);
+          filter: brightness(1.08);
+        }
+
+        .send-btn:disabled {
+          opacity: 0.45;
+          cursor: not-allowed;
+        }
+
+        .emoji-popover {
+          position: absolute;
+          bottom: 48px;
+          left: 0;
+          z-index: 30;
+          display: grid;
+          grid-template-columns: repeat(6, 1fr);
+          gap: 4px;
+          padding: 8px;
+          border-radius: 12px;
+          border: 1px solid var(--border-color);
+          background: var(--bg-surface);
+          box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+        }
+
+        .emoji-btn {
+          border: 0;
+          background: transparent;
+          width: 34px;
+          height: 34px;
+          border-radius: 8px;
+          font-size: 18px;
+          display: grid;
+          place-items: center;
+        }
+
+        .emoji-btn:hover {
+          background: rgba(59, 130, 246, 0.14);
         }
 
         .empty-chat {
@@ -749,35 +883,45 @@ export default function Chat() {
           align-items: center;
           justify-content: center;
           text-align: center;
-          color: #8296b3;
-          padding: 25px;
+          color: var(--text-muted);
+          padding: 28px;
+        }
+
+        .empty-icon {
+          width: 68px;
+          height: 68px;
+          border-radius: 20px;
+          display: grid;
+          place-items: center;
+          background: rgba(59, 130, 246, 0.12);
+          color: #3b82f6;
+          margin-bottom: 16px;
         }
 
         .empty-chat strong {
-          color: #dce9fb;
-          margin-top: 15px;
+          color: var(--text-primary);
+          font-size: 16px;
         }
 
         .empty-chat p {
-          font-size: 12px;
-          line-height: 1.7;
-          max-width: 300px;
+          font-size: 13px;
+          line-height: 1.6;
+          max-width: 320px;
+          margin-top: 8px;
+        }
+
+        .no-results {
+          text-align: center;
+          padding: 24px 16px;
+          color: var(--text-muted);
+          font-size: 13px;
         }
 
         .back-button {
           display: none;
         }
 
-        @media(max-width: 720px) {
-          .lattice-app {
-            padding: 0;
-          }
-
-          .chat-shell {
-            border-radius: 0;
-            border: 0;
-          }
-
+        @media (max-width: 760px) {
           .sidebar {
             width: 100%;
             min-width: 0;
@@ -798,266 +942,216 @@ export default function Chat() {
 
           .back-button {
             display: inline-flex;
-            margin-right: 5px;
           }
 
           .chat-header {
             padding: 0 12px;
           }
 
+          .secure-pill {
+            display: none;
+          }
+
           .messages {
-            padding: 20px 14px;
+            padding: 18px 14px;
           }
 
-          .composer {
-            padding: 11px;
-            gap: 6px;
-          }
-
-          .composer .icon-btn {
-            padding: 6px;
+          .composer-wrap {
+            padding: 10px 12px 14px;
           }
 
           .bubble {
-            max-width: 85%;
+            max-width: 84%;
           }
         }
       `}</style>
 
       <div className={`chat-shell ${showMobileChat ? 'mobile-chat-open' : ''}`}>
-
         {/* LEFT SIDEBAR */}
         <aside className="sidebar">
-
           <div className="side-header">
-
             <div className="brand">
               <div className="brand-mark">
-                <MessageCircle size={19} />
+                <MessageCircle size={18} />
               </div>
               LATTICE
             </div>
 
-            {/* PROFILE MENU */}
-            <div className="profile-wrap">
-
+            <div className="header-actions">
               <button
-                className="profile-button"
-                onClick={() => setProfileOpen(prev => !prev)}
-                aria-label="Open profile menu"
-                aria-expanded={profileOpen}
+                type="button"
+                className="icon-btn"
+                onClick={toggleTheme}
+                title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
               >
-                <Avatar initial="G" color="#286dbb" />
+                {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
               </button>
 
-              {profileOpen && (
-                <div className="profile-menu">
+              <div className="profile-wrap" ref={profileRef}>
+                <button
+                  type="button"
+                  className="profile-button"
+                  onClick={() => setProfileOpen(prev => !prev)}
+                  aria-label="Open profile menu"
+                  aria-expanded={profileOpen}
+                >
+                  <Avatar initial="G" color="#2563eb" size={32} />
+                </button>
 
-                  <div className="profile-info">
-                    <Avatar initial="G" color="#286dbb" size={39} />
-
-                    <div>
-                      <strong>Gayathri</strong>
-                      <small>My LATTICE account</small>
+                {profileOpen && (
+                  <div className="profile-menu">
+                    <div className="profile-info">
+                      <Avatar initial="G" color="#2563eb" size={38} />
+                      <div>
+                        <strong>Gayathri</strong>
+                        <small>My LATTICE account</small>
+                      </div>
                     </div>
+
+                    <button type="button" className="menu-item" onClick={() => openSettings('My Profile')}>
+                      <User size={16} />
+                      My Profile
+                    </button>
+                    <button type="button" className="menu-item" onClick={() => openSettings('Settings')}>
+                      <Settings size={16} />
+                      Settings
+                    </button>
+                    <button type="button" className="menu-item" onClick={() => openSettings('Security & Encryption')}>
+                      <Shield size={16} />
+                      Security & Encryption
+                    </button>
+                    <button type="button" className="menu-item" onClick={() => openSettings('Notifications')}>
+                      <Bell size={16} />
+                      Notifications
+                    </button>
+                    <button type="button" className="menu-item" onClick={() => openSettings('Appearance')}>
+                      <Palette size={16} />
+                      Appearance
+                    </button>
+                    <button type="button" className="menu-item" onClick={() => openSettings('Help')}>
+                      <HelpCircle size={16} />
+                      Help
+                    </button>
+                    <button type="button" className="menu-item logout" onClick={handleLogout}>
+                      <LogOut size={16} />
+                      Log out
+                    </button>
                   </div>
-
-                  <button
-                    className="menu-item"
-                    onClick={() => openSettings('My Profile')}
-                  >
-                    <User size={16} />
-                    My Profile
-                  </button>
-
-                  <button
-                    className="menu-item"
-                    onClick={() => openSettings('Settings')}
-                  >
-                    <Settings size={16} />
-                    Settings
-                  </button>
-
-                  <button
-                    className="menu-item"
-                    onClick={() => openSettings('Privacy')}
-                  >
-                    <Lock size={16} />
-                    Privacy
-                  </button>
-
-                  <button
-                    className="menu-item"
-                    onClick={() => openSettings('Security & Encryption')}
-                  >
-                    <Shield size={16} />
-                    Security & Encryption
-                  </button>
-
-                  <button
-                    className="menu-item"
-                    onClick={() => openSettings('Notifications')}
-                  >
-                    <Bell size={16} />
-                    Notifications
-                  </button>
-
-                  <button
-                    className="menu-item"
-                    onClick={() => openSettings('Appearance')}
-                  >
-                    <Palette size={16} />
-                    Appearance
-                  </button>
-
-                  <button
-                    className="menu-item"
-                    onClick={() => openSettings('Help')}
-                  >
-                    <HelpCircle size={16} />
-                    Help
-                  </button>
-
-                  <button
-                    className="menu-item logout"
-                    onClick={handleLogout}
-                  >
-                    <LogOut size={16} />
-                    Log out
-                  </button>
-
-                </div>
-              )}
-
+                )}
+              </div>
             </div>
           </div>
 
           {/* SEARCH */}
           <div className="search-wrap">
-            <Search size={17} color="#8296b3" />
-
+            <Search size={16} color="var(--text-muted)" />
             <input
-              placeholder={
-                activeTab === 'chats'
-                  ? 'Search conversations...'
-                  : 'Search contacts...'
-              }
+              placeholder={activeTab === 'chats' ? 'Search conversations...' : 'Search contacts...'}
               value={search}
               onChange={e => setSearch(e.target.value)}
             />
+            {search && (
+              <button
+                type="button"
+                className="icon-btn"
+                style={{ width: 26, height: 26 }}
+                onClick={() => setSearch('')}
+                aria-label="Clear search"
+              >
+                <X size={14} />
+              </button>
+            )}
           </div>
 
           <div className="section-label">
-            {activeTab === 'chats'
-              ? 'Recent conversations'
-              : 'Your contacts'}
+            <span>{activeTab === 'chats' ? 'Messages' : 'Contacts'}</span>
+            <span>{filteredContacts.length}</span>
           </div>
 
           {/* CONTACT LIST */}
           <div className="contact-list">
+            {filteredContacts.map(contact => {
+              const lastMsg = getLastMessage(contact.id)
+              return (
+                <button
+                  type="button"
+                  key={contact.id}
+                  className={`contact-row ${selected === contact.id ? 'active' : ''}`}
+                  onClick={() => openContact(contact.id)}
+                >
+                  <Avatar
+                    initial={contact.initial}
+                    color={contact.color}
+                    size={42}
+                    online={contact.online}
+                  />
 
-            {filteredContacts.map(contact => (
-              <button
-                key={contact.id}
-                className={`contact-row ${
-                  selected === contact.id ? 'active' : ''
-                }`}
-                onClick={() => openContact(contact.id)}
-              >
-                <Avatar
-                  initial={contact.initial}
-                  color={contact.color}
-                />
+                  <div className="contact-details">
+                    <div className="contact-top">
+                      <span className="contact-name">{contact.name}</span>
+                      {activeTab === 'chats' && lastMsg && (
+                        <span className="contact-time">{lastMsg.time}</span>
+                      )}
+                    </div>
 
-                {contact.online && (
-                  <span className="online-dot" />
-                )}
-
-                <div className="contact-details">
-
-                  <div className="contact-top">
-                    <span className="contact-name">
-                      {contact.name}
-                    </span>
-
-                    <span className="contact-time">
-                      {contact.time}
-                    </span>
-                  </div>
-
-                  <div className="contact-top">
-                    <span className="contact-message">
-                      {activeTab === 'chats'
-                        ? contact.message
-                        : contact.online
-                          ? 'Online'
-                          : 'Offline'}
-                    </span>
-
-                    {activeTab === 'chats' && contact.unread > 0 && (
-                      <span className="unread">
-                        {contact.unread}
+                    <div className="contact-top">
+                      <span className="contact-message">
+                        {activeTab === 'chats'
+                          ? lastMsg
+                            ? `${lastMsg.sent ? 'You: ' : ''}${lastMsg.text}`
+                            : 'No messages yet'
+                          : contact.role}
                       </span>
-                    )}
-                  </div>
 
-                </div>
-              </button>
-            ))}
+                      {activeTab === 'chats' && contact.unread > 0 && (
+                        <span className="unread">{contact.unread}</span>
+                      )}
+                    </div>
+                  </div>
+                </button>
+              )
+            })}
 
             {filteredContacts.length === 0 && (
-              <p style={{
-                padding: 20,
-                color: '#8296b3',
-                fontSize: 12
-              }}>
-                No contacts found.
-              </p>
+              <p className="no-results">No matches found for "{search}".</p>
             )}
-
           </div>
 
           {/* BOTTOM NAVIGATION */}
           <nav className="bottom-nav">
-
             <button
-              className={`nav-item ${
-                activeTab === 'chats' ? 'active' : ''
-              }`}
+              type="button"
+              className={`nav-item ${activeTab === 'chats' ? 'active' : ''}`}
               onClick={() => setActiveTab('chats')}
             >
-              <MessageCircle size={20} />
+              <MessageCircle size={18} />
               Chats
+              {totalUnread > 0 && <span className="unread">{totalUnread}</span>}
             </button>
 
             <button
-              className={`nav-item ${
-                activeTab === 'contacts' ? 'active' : ''
-              }`}
+              type="button"
+              className={`nav-item ${activeTab === 'contacts' ? 'active' : ''}`}
               onClick={() => setActiveTab('contacts')}
             >
-              <Users size={20} />
+              <Users size={18} />
               Contacts
             </button>
-
           </nav>
-
         </aside>
 
         {/* MAIN CHAT AREA */}
         <main className="main-chat">
-
           {currentContact ? (
             <>
-
-              {/* CHAT HEADER */}
               <header className="chat-header">
-
                 <div className="chat-person">
-
                   <button
+                    type="button"
                     className="icon-btn back-button"
                     onClick={() => setShowMobileChat(false)}
+                    aria-label="Back to conversations"
                   >
                     <ArrowLeft size={19} />
                   </button>
@@ -1065,134 +1159,191 @@ export default function Chat() {
                   <Avatar
                     initial={currentContact.initial}
                     color={currentContact.color}
-                    size={43}
+                    size={40}
+                    online={currentContact.online}
                   />
 
-                  <div>
+                  <div style={{ minWidth: 0 }}>
                     <strong>{currentContact.name}</strong>
-
-                    <small>
-                      {currentContact.online ? 'Online' : 'Offline'}
-                    </small>
                   </div>
-
                 </div>
 
                 <div className="chat-actions">
-
                   <button
-                    className="icon-btn"
-                    title="Voice call"
-                    onClick={() => alert('Voice calling will be added later.')}
+                    type="button"
+                    className={`icon-btn ${chatSearchOpen ? 'active' : ''}`}
+                    title="Search in conversation"
+                    aria-label="Search in conversation"
+                    onClick={() => {
+                      setChatSearchOpen(prev => !prev)
+                      if (chatSearchOpen) setChatSearch('')
+                    }}
                   >
-                    <Phone size={18} />
+                    <Search size={18} />
                   </button>
 
-                  <button
-                    className="icon-btn"
-                    title="Video call"
-                    onClick={() => alert('Video calling will be added later.')}
-                  >
-                    <Video size={19} />
-                  </button>
+                  <div className="menu-wrap" ref={moreRef}>
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      title="Conversation options"
+                      aria-label="Conversation options"
+                      onClick={() => setMoreOpen(prev => !prev)}
+                    >
+                      <MoreVertical size={18} />
+                    </button>
 
-                  <button
-                    className="icon-btn"
-                    title="More options"
-                    onClick={() => alert('More chat options will be added later.')}
-                  >
-                    <MoreVertical size={19} />
-                  </button>
-
+                    {moreOpen && (
+                      <div className="more-menu">
+                        <button
+                          type="button"
+                          className="menu-item"
+                          onClick={() => {
+                            setMoreOpen(false)
+                            navigate('/profile/security')
+                          }}
+                        >
+                          <Lock size={15} />
+                          Encryption info
+                        </button>
+                        <button
+                          type="button"
+                          className="menu-item logout"
+                          onClick={clearConversation}
+                        >
+                          <Trash2 size={15} />
+                          Clear messages
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </div>
-
               </header>
 
-              {/* MESSAGES */}
-              <section className="messages">
+              {chatSearchOpen && (
+                <div className="chat-search-bar">
+                  <Search size={15} color="var(--text-muted)" />
+                  <input
+                    autoFocus
+                    placeholder="Search messages in this chat..."
+                    value={chatSearch}
+                    onChange={e => setChatSearch(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    style={{ width: 28, height: 28 }}
+                    onClick={() => {
+                      setChatSearch('')
+                      setChatSearchOpen(false)
+                    }}
+                    aria-label="Close message search"
+                  >
+                    <X size={15} />
+                  </button>
+                </div>
+              )}
 
-                <div className="date-chip">
-                  Today
+              <section className="messages">
+                <div className="date-chip">Today</div>
+
+                <div className="encryption-banner">
+                  <Lock size={13} style={{ flexShrink: 0, color: '#3b82f6' }} />
+                  <span>LATTICE dedicated messaging preview · backend encryption not yet connected.</span>
                 </div>
 
-                {(messages[selected] || []).map(msg => (
-                  <div
-                    key={msg.id}
-                    className={`message-row ${
-                      msg.sent ? 'sent' : 'received'
-                    }`}
-                  >
+                {visibleMessages.map(msg => (
+                  <div key={msg.id} className={`message-row ${msg.sent ? 'sent' : 'received'}`}>
                     <div className="bubble">
-
                       {msg.text}
-
                       <div className="message-time">
                         {msg.time}
-
-                        {msg.sent && <Check size={12} />}
+                        {msg.sent && <CheckCheck size={13} />}
                       </div>
-
                     </div>
                   </div>
                 ))}
 
-                <div ref={messageEndRef} />
+                {visibleMessages.length === 0 && (
+                  <div className="no-results">
+                    {chatSearch.trim()
+                      ? `No messages matching "${chatSearch}".`
+                      : `No messages yet. Say hello to ${currentContact.name}!`}
+                  </div>
+                )}
 
+                <div ref={messageEndRef} />
               </section>
 
-              {/* MESSAGE COMPOSER */}
-              <form className="composer" onSubmit={sendMessage}>
+              <div className="composer-wrap">
+                <form className="composer" onSubmit={sendMessage}>
+                  <div className="emoji-wrap" ref={emojiRef}>
+                    <button
+                      type="button"
+                      className={`icon-btn ${emojiOpen ? 'active' : ''}`}
+                      title="Emoji"
+                      aria-label="Insert emoji"
+                      onClick={() => setEmojiOpen(prev => !prev)}
+                    >
+                      <Smile size={20} />
+                    </button>
 
-                <button
-                  type="button"
-                  className="icon-btn"
-                  title="Emoji"
-                  onClick={() => setMessage(prev => prev + '😊')}
-                >
-                  <Smile size={21} />
-                </button>
+                    {emojiOpen && (
+                      <div className="emoji-popover">
+                        {quickEmojis.map(emoji => (
+                          <button
+                            key={emoji}
+                            type="button"
+                            className="emoji-btn"
+                            onClick={() => {
+                              setMessage(prev => prev + emoji)
+                              setEmojiOpen(false)
+                            }}
+                          >
+                            {emoji}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
 
-                <button
-                  type="button"
-                  className="icon-btn"
-                  title="Attachment"
-                  onClick={() => alert('File attachments will be connected later.')}
-                >
-                  <Paperclip size={20} />
-                </button>
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    title="Attach file"
+                    aria-label="Attach file"
+                    onClick={() => alert('File attachments will be connected later.')}
+                  >
+                    <Paperclip size={19} />
+                  </button>
 
-                <input
-                  value={message}
-                  onChange={e => setMessage(e.target.value)}
-                  placeholder="Type a message..."
-                />
+                  <input
+                    value={message}
+                    onChange={e => setMessage(e.target.value)}
+                    placeholder={`Message ${currentContact.name}...`}
+                  />
 
-                <button
-                  className="send-btn"
-                  type="submit"
-                  aria-label="Send message"
-                >
-                  <Send size={18} />
-                </button>
-
-              </form>
-
+                  <button
+                    className="send-btn"
+                    type="submit"
+                    disabled={!message.trim()}
+                    aria-label="Send message"
+                  >
+                    <Send size={17} />
+                  </button>
+                </form>
+              </div>
             </>
           ) : (
-
             <div className="empty-chat">
-              <MessageCircle size={42} />
+              <div className="empty-icon">
+                <MessageCircle size={32} />
+              </div>
               <strong>Select a conversation</strong>
-
-              <p>
-                Choose a contact to start chatting securely with LATTICE.
-              </p>
+              <p>Choose a contact from the sidebar to start chatting in LATTICE.</p>
             </div>
-
           )}
-
         </main>
-
       </div>
     </div>
   )

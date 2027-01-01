@@ -1,7 +1,7 @@
 
 import { useState } from 'react'
 import { Globe, Lock, Smartphone } from 'lucide-react'
-import ProfileLayout from './Profilelayout'
+import ProfileLayout from './ProfileLayout'
 
 export default function Settings() {
   const [language, setLanguage] = useState('English')

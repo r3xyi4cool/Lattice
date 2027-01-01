@@ -1,6 +1,6 @@
 
 import { ShieldCheck, Lock, KeyRound, Laptop, Fingerprint } from 'lucide-react'
-import ProfileLayout from './Profilelayout'
+import ProfileLayout from './ProfileLayout'
 
 export default function Security() {
   return (
@@ -25,7 +25,7 @@ export default function Security() {
             <strong><Lock size={16} style={{ verticalAlign: 'middle', marginRight: 8 }} /> End-to-End Encryption</strong>
             <small>Protect messages between communicating users.</small>
           </div>
-          <span className="profile-status">Not active</span>
+
         </div>
 
         <div className="profile-row">
@@ -33,7 +33,7 @@ export default function Security() {
             <strong><KeyRound size={16} style={{ verticalAlign: 'middle', marginRight: 8 }} /> Post-Quantum Key Exchange</strong>
             <small>Planned ML-KEM-768 key establishment.</small>
           </div>
-          <span className="profile-status">Planned</span>
+
         </div>
 
         <div className="profile-row">
@@ -41,7 +41,7 @@ export default function Security() {
             <strong><Fingerprint size={16} style={{ verticalAlign: 'middle', marginRight: 8 }} /> Identity Verification</strong>
             <small>Verify the identity of your contacts.</small>
           </div>
-          <span className="profile-status">Planned</span>
+
         </div>
 
         <div className="profile-row">
@@ -49,7 +49,7 @@ export default function Security() {
             <strong><Laptop size={16} style={{ verticalAlign: 'middle', marginRight: 8 }} /> Active Sessions</strong>
             <small>View devices connected to your account.</small>
           </div>
-          <span className="profile-muted">Coming soon</span>
+
         </div>
       </div>
 

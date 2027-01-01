@@ -1,11 +1,9 @@
-
 import { useState } from 'react'
-import { Bell, MessageCircle, Phone, Volume2 } from 'lucide-react'
-import ProfileLayout from './Profilelayout'
+import { Bell, MessageCircle, Volume2 } from 'lucide-react'
+import ProfileLayout from './ProfileLayout'
 
 export default function Notifications() {
   const [messages, setMessages] = useState(true)
-  const [calls, setCalls] = useState(true)
   const [sounds, setSounds] = useState(true)
   const [previews, setPreviews] = useState(true)
 
@@ -16,13 +14,6 @@ export default function Notifications() {
       value: messages,
       setValue: setMessages,
       icon: MessageCircle
-    },
-    {
-      title: 'Call Notifications',
-      desc: 'Receive notifications for incoming calls.',
-      value: calls,
-      setValue: setCalls,
-      icon: Phone
     },
     {
       title: 'Notification Sounds',
